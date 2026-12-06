@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trivex-store",
+  "compatibility_date": "2025-11-01",
+  "pages_build_output_dir": "./",
+  "vars": {
+    // Public, non-secret settings. Secrets go in .dev.vars (local) or the Cloudflare dashboard (production).
+    "UGC_GROUP_ID": "931469259",
+    "CATALOG_TTL_SECONDS": "300",
+    "PROFILE_TTL_SECONDS": "3600",
+    "THUMBNAIL_SIZE": "420x420"
+  }
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TRIVEX — Define your style</title>
+  <meta name="description" content="Official TRIVEX store. Exclusive Roblox UGC accessories made by TriveX creators.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="TRIVEX — Define your style">
+  <meta property="og:description" content="Discover exclusive UGC made by TriveX creators.">
+  <meta property="og:image" content="/logo-original.png">
+  <link rel="icon" href="/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://tr.rbxcdn.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="modulepreload" href="/main.js">
+</head>
+<body class="is-loading">
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader-mark">
+      <img src="/logo.png" alt="TRIVEX" width="150" height="150">
+      <span class="loader-ring" aria-hidden="true"></span>
+    </div>
+    <div class="loader-bar" aria-hidden="true"><i></i></div>
+    <span class="sr-only">Loading TRIVEX</span>
+  </div>
+
+  <a class="skip" href="#view">Skip to content</a>
+
+  <header class="site-header" id="header">
+    <a class="brand" href="/" data-link aria-label="TRIVEX home">
+      <img src="/logo.png" alt="TRIVEX" width="64" height="64">
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/" data-link data-route="/">Home</a>
+      <a href="/catalog" data-link data-route="/catalog">Catalog</a>
+      <a href="/groups" data-link data-route="/groups">Groups</a>
+      <a href="/creators" data-link data-route="/creators">Creators</a>
+    </nav>
+
+    <label class="search" for="search">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="Search accessories" autocomplete="off" spellcheck="false" aria-label="Search accessories">
+    </label>
+
+    <a class="btn btn-ghost btn-roblox" href="https://www.roblox.com/communities/931469259/TriveX-UGC" target="_blank" rel="noopener noreferrer">Open Roblox</a>
+
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <div class="foot-brand">
+      <img src="/logo.png" alt="TRIVEX" width="150" height="150" loading="lazy">
+      <p>Designed for the next generation of UGC.</p>
+    </div>
+    <div class="foot-col">
+      <h2>Communities</h2>
+      <a href="https://www.roblox.com/communities/931469259/TriveX-UGC" target="_blank" rel="noopener noreferrer">TriveX UGC</a>
+      <a href="https://www.roblox.com/communities/103155975/TriveX" target="_blank" rel="noopener noreferrer">TriveX</a>
+      <a href="https://www.roblox.com/communities/592553831/TriveX-Girl" target="_blank" rel="noopener noreferrer">TriveX Girl</a>
+    </div>
+    <div class="foot-col">
+      <h2>Creators</h2>
+      <a href="https://www.roblox.com/users/1950281198/profile" target="_blank" rel="noopener noreferrer">xXyo2_12</a>
+      <a href="https://www.roblox.com/users/2281180949/profile" target="_blank" rel="noopener noreferrer">PCgamerbom</a>
+      <a href="https://www.roblox.com/users/910078449/profile" target="_blank" rel="noopener noreferrer">VictorHarinos</a>
+    </div>
+    <p class="legal">© <span id="year">2026</span> TRIVEX. All rights reserved. Not affiliated with Roblox Corporation.</p>
+  </footer>
+
+  <dialog id="modal" class="modal" aria-labelledby="modal-title"></dialog>
+
+  <script type="module" src="/main.js"></script>
+  <noscript><p style="padding:2rem;color:#ccc">TRIVEX needs JavaScript to load the catalog. Visit our <a style="color:#fff" href="https://www.roblox.com/communities/931469259/TriveX-UGC">store on Roblox</a>.</p></noscript>
+</body>
+</html>
