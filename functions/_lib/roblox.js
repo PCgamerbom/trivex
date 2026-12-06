@@ -18,6 +18,8 @@ async function thumbs(kind, ids, s, extra = "") {
     bundles: ["/v1/bundles/thumbnails", "bundleIds"],
     groups: ["/v1/groups/icons", "groupIds"],
     busts: ["/v1/users/avatar-bust", "userIds"],
+    heads: ["/v1/users/avatar-headshot", "userIds"],
+    full: ["/v1/users/avatar", "userIds"],
   };
   const [path, param] = paths[kind];
   const batches = await Promise.all(
@@ -31,24 +33,62 @@ async function thumbs(kind, ids, s, extra = "") {
   return out;
 }
 
-// ---------- catalog / products ----------
-export async function fetchGroupProducts(s) {
-  const items = [];
-  let cursor = "";
-  for (let page = 0; page < s.maxPages; page++) {
-    const qs = new URLSearchParams({
-      Category: "1",
-      CreatorType: "2",
-      CreatorTargetId: s.ugcGroupId,
-      SortType: "3",
-      Limit: "120",
-    });
-    if (cursor) qs.set("Cursor", cursor);
-    const res = await fetchJson(`${host("catalog", s)}/v1/search/items/details?${qs}`);
-    items.push(...(res.data || []));
-    cursor = res.nextPageCursor;
-    if (!cursor) break;
+// Bust -> headshot -> full body, retrying once because Roblox often answers "Pending" the first time.
+async function avatars(ids, s) {
+  let out = await thumbs("busts", ids, s);
+  let missing = ids.filter((id) => !out.get(id));
+  if (missing.length) {
+    await sleep(700);
+    const retry = await thumbs("busts", missing, s);
+    for (const [k, v] of retry) if (v) out.set(k, v);
+    missing = ids.filter((id) => !out.get(id));
   }
+  for (const kind of ["heads", "full"]) {
+    if (!missing.length) break;
+    const more = await thumbs(kind, missing, s);
+    for (const [k, v] of more) if (v) out.set(k, v);
+    missing = ids.filter((id) => !out.get(id));
+  }
+  return out;
+}
+
+// ---------- catalog / products ----------
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+// Roblox rate-limits anonymous catalog searches hard, so we try more than one variant of the endpoint.
+const STRATEGIES = [
+  { name: "v1", path: "/v1/search/items/details", params: { Category: "1", SortType: "3", Limit: "30" } },
+  { name: "v2", path: "/v2/search/items/details", params: { SortType: "3", Limit: "120" } },
+];
+
+async function collectItems(s) {
+  const errors = [];
+  for (const st of STRATEGIES) {
+    const items = [];
+    let cursor = "";
+    try {
+      for (let page = 0; page < s.maxPages; page++) {
+        const qs = new URLSearchParams({ ...st.params, CreatorType: "2", CreatorTargetId: s.ugcGroupId });
+        if (cursor) qs.set("Cursor", cursor);
+        const res = await fetchJson(`${host("catalog", s)}${st.path}?${qs}`, { retries: 1 });
+        items.push(...(res.data || []));
+        cursor = res.nextPageCursor;
+        if (!cursor) break;
+        await sleep(150);
+      }
+      if (items.length) return items;
+      errors.push(`${st.name}: 0 items`);
+    } catch (err) {
+      if (items.length) return items; // keep a partial catalog rather than nothing
+      errors.push(`${st.name}: ${err.message}`);
+    }
+  }
+  if (errors.every((e) => e.endsWith("0 items"))) return [];
+  throw new UpstreamError(`Catalog unavailable — ${errors.join(" | ")}`);
+}
+
+export async function fetchGroupProducts(s) {
+  const items = await collectItems(s);
 
   const unique = [...new Map(items.map((i) => [`${i.itemType}:${i.id}`, i])).values()];
   const assetIds = unique.filter((i) => i.itemType !== "Bundle").map((i) => i.id);
@@ -119,7 +159,7 @@ export async function fetchCreators(s) {
   const ids = CREATORS.map((c) => c.userId);
   const [users, busts] = await Promise.all([
     fetchJson(`${host("users", s)}/v1/users`, { method: "POST", body: { userIds: ids, excludeBannedUsers: false } }).catch(() => ({ data: [] })),
-    thumbs("busts", ids, s),
+    avatars(ids, s),
   ]);
   const byId = new Map((users.data || []).map((u) => [u.id, u]));
   const creators = CREATORS.map((c) => {
@@ -134,7 +174,7 @@ export async function fetchCreators(s) {
       profileUrl: c.profileUrl,
     };
   });
-  return { value: { updatedAt: new Date().toISOString(), creators } };
+  return { ttl: creators.some((c) => !c.avatar) ? 60 : undefined, value: { updatedAt: new Date().toISOString(), creators } };
 }
 
 // ---------- single profile ----------
@@ -146,7 +186,7 @@ export async function fetchProfile(username, s) {
   const hit = lookup.data?.[0];
   if (!hit) throw Object.assign(new UpstreamError("User not found", 404), { status: 404 });
 
-  const [user, busts] = await Promise.all([fetchJson(`${host("users", s)}/v1/users/${hit.id}`), thumbs("busts", [hit.id], s)]);
+  const [user, busts] = await Promise.all([fetchJson(`${host("users", s)}/v1/users/${hit.id}`), avatars([hit.id], s)]);
   return {
     value: {
       id: user.id,

@@ -44,7 +44,7 @@ export async function fetchJson(url, { method = "GET", body, retries = 2, timeou
       const res = await fetch(url, {
         method,
         signal: ctrl.signal,
-        headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
+        headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; TrivexStore/1.0)", ...(body ? { "Content-Type": "application/json" } : {}) },
         body: body ? JSON.stringify(body) : undefined,
       });
       clearTimeout(timer);
@@ -54,7 +54,8 @@ export async function fetchJson(url, { method = "GET", body, retries = 2, timeou
         await sleep(Math.min(wait, 2500));
         continue;
       }
-      throw new UpstreamError(`Roblox responded ${res.status} for ${new URL(url).hostname}`, res.status === 404 ? 404 : 502);
+      const snippet = (await res.text().catch(() => "")).slice(0, 120).replace(/\s+/g, " ");
+      throw new UpstreamError(`Roblox ${res.status} on ${new URL(url).pathname}${snippet ? ` (${snippet})` : ""}`, res.status === 404 ? 404 : 502);
     } catch (err) {
       clearTimeout(timer);
       lastErr = err instanceof UpstreamError ? err : new UpstreamError(`Request failed: ${err?.name === "AbortError" ? "timeout" : err?.message}`);

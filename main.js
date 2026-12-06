@@ -30,6 +30,7 @@ let current = null;
 let currentPath = "/";
 
 // ---------- data ----------
+let retryTimer;
 async function loadProducts(force = false) {
   if (!state.products.length) state.status = "loading";
   try {
@@ -39,7 +40,11 @@ async function loadProducts(force = false) {
     state.updatedAt = data.updatedAt;
     state.status = "ready";
   } catch {
-    if (!state.products.length) state.status = "error"; // keep showing old data if a refresh fails
+    if (!state.products.length) {
+      state.status = "error"; // keep showing old data if a refresh fails
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => loadProducts(true), 8000); // try again by itself
+    }
   }
   current?.update?.();
 }

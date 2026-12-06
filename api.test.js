@@ -11,11 +11,14 @@ globalThis.caches = {
 };
 
 let failRoblox = false;
+let failV1 = false;
+let bustPending = false;
 globalThis.fetch = async (url, opts = {}) => {
   if (failRoblox) return new Response("nope", { status: 500 });
   const u = new URL(url);
   const ok = (b) => new Response(JSON.stringify(b), { status: 200 });
   if (u.hostname === "catalog.roblox.com") {
+    if (failV1 && u.pathname.startsWith("/v1/")) return new Response("Too many", { status: 429 });
     assert.equal(u.searchParams.get("CreatorType"), "2");
     assert.equal(u.searchParams.get("CreatorTargetId"), "931469259");
     return ok({
@@ -28,7 +31,8 @@ globalThis.fetch = async (url, opts = {}) => {
   }
   if (u.hostname === "thumbnails.roblox.com") {
     const ids = (u.searchParams.get("assetIds") || u.searchParams.get("groupIds") || u.searchParams.get("userIds") || "").split(",");
-    return ok({ data: ids.map((id) => ({ targetId: Number(id), state: "Completed", imageUrl: `https://tr.rbxcdn.com/${id}.png` })) });
+    const pending = bustPending && u.pathname === "/v1/users/avatar-bust";
+    return ok({ data: ids.map((id) => ({ targetId: Number(id), state: pending ? "Pending" : "Completed", imageUrl: `https://tr.rbxcdn.com/${id}.png` })) });
   }
   if (u.hostname === "groups.roblox.com") return ok({ name: "G", description: "", memberCount: 42 });
   if (u.hostname === "users.roblox.com" && u.pathname === "/v1/users") {
@@ -79,7 +83,7 @@ test("groups + creators", async () => {
   assert.equal(g.groups.length, 3);
   assert.equal(g.groups[0].members, 42);
   const c = await (await (await import("./functions/api/creators.js")).onRequestGet(ctx())).json();
-  assert.deepEqual(c.creators.map((x) => x.role), ["OWNER", "UGC CREATOR & 3D MODELER", "CO-OWNER"]);
+  assert.deepEqual(c.creators.map((x) => x.role), ["OWNER", "UGC CREATOR & 3D MODELER", "OWNER"]);
   assert.ok(c.creators[0].avatar.startsWith("https://tr.rbxcdn.com/"));
 });
 
@@ -89,4 +93,32 @@ test("profile: validates username and resolves", async () => {
   const body = await (await onRequestGet(ctx({ username: "Tester" }))).json();
   assert.equal(body.id, 7);
   assert.equal(body.profileUrl, "https://www.roblox.com/users/7/profile");
+});
+
+test("products: falls back to v2 endpoint when v1 is rate limited", async () => {
+  const { onRequestGet } = await import("./functions/api/products.js");
+  store.clear();
+  failV1 = true;
+  const res = await onRequestGet(ctx());
+  failV1 = false;
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).count, 2);
+});
+
+test("creators: falls back to headshot when bust is pending", async () => {
+  const { onRequestGet } = await import("./functions/api/creators.js");
+  store.clear();
+  bustPending = true;
+  const body = await (await onRequestGet(ctx())).json();
+  bustPending = false;
+  assert.ok(body.creators.every((c) => c.avatar));
+});
+
+test("products: error detail names every attempt", async () => {
+  const { onRequestGet } = await import("./functions/api/products.js");
+  store.clear();
+  failRoblox = true;
+  const body = await (await onRequestGet(ctx())).json();
+  failRoblox = false;
+  assert.match(body.detail, /v1:.*v2:/);
 });

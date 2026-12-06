@@ -15,6 +15,12 @@ export function mountHome(root, ctx) {
       </div>
       <div class="stage" id="stage" aria-label="Showcase of TriveX accessories"></div>
     </section>
+    <section class="page banner-wrap" aria-label="Featured collection">
+      <a class="banner glass" href="/catalog" data-link>
+        <img src="/banner.webp" alt="Five TriveX horned accessories glowing in blue, green, yellow, orange and red" width="930" height="310" loading="lazy" decoding="async">
+        <span class="btn btn-primary btn-sm banner-cta">Explore Collection</span>
+      </a>
+    </section>
     <section class="page" aria-labelledby="latest-title">
       <div class="section-head">
         <h2 id="latest-title" class="chrome-text">Latest drops</h2>

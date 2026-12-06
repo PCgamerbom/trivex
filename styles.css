@@ -289,3 +289,11 @@ main { min-height: 70vh; outline: 0; }
 }
 
 .fallback-img {  opacity: .45; object-fit: contain !important; padding: 18% !important; }
+
+/* ----- featured banner ----- */
+.page.banner-wrap { padding-top: 0; padding-bottom: 0; }
+.banner { display: block; overflow: hidden; position: relative; transition: box-shadow .5s, transform .5s var(--ease); }
+.banner:hover { box-shadow: 0 0 60px rgba(200, 210, 230, .14); transform: translateY(-3px); }
+.banner img { width: 100%; height: auto; display: block; }
+.banner-cta { position: absolute; right: 1.2rem; bottom: 1.2rem; }
+@media (max-width: 560px) { .banner-cta { right: .7rem; bottom: .7rem; } }

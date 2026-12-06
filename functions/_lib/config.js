@@ -40,7 +40,7 @@ export const CREATORS = [
   {
     username: "VictorHarinos",
     userId: 910078449,
-    role: "CO-OWNER",
+    role: "OWNER",
     profileUrl: "https://www.roblox.com/users/910078449/profile",
   },
 ];
@@ -81,7 +81,7 @@ export function settings(env = {}) {
   return {
     ugcGroupId: String(env.UGC_GROUP_ID || GROUPS[0].id),
     catalogTtl: num(env.CATALOG_TTL_SECONDS, 300),
-    profileTtl: num(env.PROFILE_TTL_SECONDS, 3600),
+    profileTtl: num(env.PROFILE_TTL_SECONDS, 86400),
     thumbSize: /^\d{2,3}x\d{2,3}$/.test(env.THUMBNAIL_SIZE || "") ? env.THUMBNAIL_SIZE : "420x420",
     proxyDomain: (env.ROBLOX_PROXY_DOMAIN || "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, ""),
     maxPages: 10,
